@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PEM Portfolio Management System | นายคมน์นิภัค</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Kanit:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f3f4f6; }
+        .font-kanit { font-family: 'Kanit', sans-serif; }
+        .ubu-gradient { background: linear-gradient(135deg, #FFD700 0%, #FF69B4 100%); }
+        .card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        
+        @media print {
+            @page { size: A4; margin: 0; }
+            body { 
+                background: white !important; 
+                margin: 0 !important; 
+                padding: 0 !important; 
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .a4-page { 
+                width: 210mm; 
+                height: 297mm; 
+                padding: 15mm; 
+                margin: 0 auto;
+                page-break-after: always; 
+                background: white !important;
+                border: none !important;
+                box-sizing: border-box;
+                position: relative;
+                overflow: hidden;
+            }
+            .bg-pink-600 { background-color: #db2777 !important; color: white !important; }
+            .bg-yellow-400 { background-color: #facc15 !important; }
+            .border-pink-500 { border-color: #ec4899 !important; }
+        }
+
+        /* Animation สำหรับตัวนับถอยหลัง */
+        .pulse-slow { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .7; }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Navigation -->
+    <nav class="ubu-gradient p-4 text-white shadow-lg sticky top-0 z-50 no-print">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-white p-2 rounded-lg text-pink-600 font-black text-xl shadow-md">PEM</div>
+                <div>
+                    <h1 class="text-lg font-bold leading-none uppercase">PEM to Engineer @M.Ubon</h1>
+                    <p class="text-[10px] opacity-90 uppercase tracking-widest">TCAS 2570 Digital Portfolio</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="switchTab('dashboard')" class="px-4 py-2 hover:bg-white/20 rounded-lg transition text-xs font-bold">แดชบอร์ด</button>
+                <button onclick="switchTab('editor')" class="bg-pink-700 px-4 py-2 rounded-xl hover:bg-pink-800 transition shadow-md text-xs font-bold flex items-center gap-2">
+                    <span>📝</span> จัดการข้อมูล
+                </button>
+                <button onclick="handlePrint()" class="bg-white text-pink-600 px-6 py-2 rounded-xl font-bold shadow-md text-xs hover:bg-pink-50 transition border-b-2 border-pink-200">
+                    พิมพ์ PDF (A4)
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="app" class="container mx-auto py-8 px-4 no-print">
+        
+        <!-- Dashboard View -->
+        <div id="dashboard" class="tab-content">
+            <!-- Countdown Banner -->
+            <div class="max-w-4xl mx-auto mb-10 bg-gray-900 rounded-[2rem] p-6 text-white shadow-2xl border-b-4 border-pink-600 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <span class="text-9xl font-black">2571</span>
+                </div>
+                <div class="relative z-10">
+                    <h3 class="text-yellow-400 font-black text-sm uppercase tracking-widest mb-1 flex items-center gap-2">
+                        <span class="pulse-slow">●</span> TCAS 2571 COUNTDOWN
+                    </h3>
+                    <p class="text-2xl font-bold font-kanit">นับถอยหลังสู่เส้นทางวิศวกร ม.อุบลฯ</p>
+                </div>
+                <div class="flex gap-3 relative z-10" id="tcas-countdown">
+                    <div class="flex flex-col items-center bg-white/10 px-4 py-2 rounded-2xl backdrop-blur-md min-w-[70px]">
+                        <span id="days" class="text-2xl font-black text-pink-400 leading-none">000</span>
+                        <span class="text-[9px] uppercase font-bold tracking-tighter">Days</span>
+                    </div>
+                    <div class="flex flex-col items-center bg-white/10 px-4 py-2 rounded-2xl backdrop-blur-md min-w-[70px]">
+                        <span id="hours" class="text-2xl font-black text-white leading-none">00</span>
+                        <span class="text-[9px] uppercase font-bold tracking-tighter">Hours</span>
+                    </div>
+                    <div class="flex flex-col items-center bg-white/10 px-4 py-2 rounded-2xl backdrop-blur-md min-w-[70px]">
+                        <span id="minutes" class="text-2xl font-black text-white leading-none">00</span>
+                        <span class="text-[9px] uppercase font-bold tracking-tighter">Mins</span>
+                    </div>
+                    <div class="flex flex-col items-center bg-pink-600 px-4 py-2 rounded-2xl min-w-[70px]">
+                        <span id="seconds" class="text-2xl font-black text-white leading-none">00</span>
+                        <span class="text-[9px] uppercase font-bold tracking-tighter">Secs</span>
+                    </div>
+                </div>
+            </div>
+
+            <header class="text-center mb-10">
+                <p class="text-gray-500 font-bold text-xs uppercase tracking-[0.3em] mb-2">Portfolio Overview</p>
+                <h2 class="text-4xl font-black text-gray-900 mb-2 font-kanit uppercase">นายคมน์นิภัค (KOMNIPAK)</h2>
+                <p class="text-pink-600 font-semibold italic">“Logic is the foundation, Communication is the key”</p>
+            </header>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="portfolio-grid"></div>
+        </div>
+
+        <!-- Editor View -->
+        <div id="editor" class="tab-content hidden max-w-4xl mx-auto">
+            <div id="lock-screen" class="bg-white p-10 rounded-[2rem] card-shadow text-center border-2 border-yellow-200">
+                <div class="mb-6 inline-block p-4 bg-yellow-50 rounded-full"><span class="text-5xl">🔒</span></div>
+                <h3 class="text-2xl font-bold mb-2 text-gray-800 font-kanit">ยืนยันรหัสเข้าถึง (Engineer Mode)</h3>
+                <input type="password" id="passkey" class="border-2 border-gray-100 p-4 rounded-2xl mb-4 w-56 text-center text-3xl tracking-[0.5em] focus:border-pink-500 outline-none block mx-auto font-bold" placeholder="****">
+                <button onclick="unlockEditor()" class="bg-gray-900 text-white px-10 py-4 rounded-2xl hover:bg-pink-600 w-full max-w-xs font-black transition-all shadow-xl">เข้าสู่ระบบ</button>
+            </div>
+
+            <div id="editor-form" class="hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-3xl font-black text-gray-800 font-kanit uppercase tracking-tight">ระบบจัดการข้อมูล</h3>
+                    <button onclick="lockEditor()" class="text-xs font-bold text-red-500 bg-red-50 px-4 py-2 rounded-xl hover:bg-red-100 transition">LOGOUT</button>
+                </div>
+                
+                <div class="bg-white p-8 rounded-[2.5rem] card-shadow border-2 border-pink-100">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block mb-2 font-black text-gray-400 text-[10px] uppercase tracking-widest">ขั้นตอนที่ 1: เลือกหน้าที่ต้องการแก้ไข</label>
+                                <select id="page-select" class="w-full border-2 border-slate-100 p-4 rounded-2xl bg-slate-50 focus:border-pink-500 outline-none font-bold text-gray-700" onchange="loadPageData()">
+                                    <option value="0">หน้า 1: K - Knowledge</option>
+                                    <option value="1">หน้า 2: O - Objective</option>
+                                    <option value="2">หน้า 3: M - Mastery</option>
+                                    <option value="3">หน้า 4: N - Network</option>
+                                    <option value="4">หน้า 5: I - International</option>
+                                    <option value="5">หน้า 6: P - Project</option>
+                                    <option value="6">หน้า 7: A - Achievement</option>
+                                    <option value="7">หน้า 8: K - Key Success</option>
+                                    <option value="8">หน้า 9: Tech Skills</option>
+                                    <option value="9">หน้า 10: Potential</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block mb-2 font-black text-gray-400 text-[10px] uppercase tracking-widest">ขั้นตอนที่ 2: แก้ไขหัวข้อหน้า</label>
+                                <input type="text" id="edit-title" class="w-full border-2 border-slate-100 p-4 rounded-2xl focus:border-pink-500 outline-none font-bold shadow-sm" placeholder="ใส่ชื่อหัวข้อหน้าของคุณ">
+                            </div>
+                            <div>
+                                <label class="block mb-2 font-black text-gray-400 text-[10px] uppercase tracking-widest">ขั้นตอนที่ 3: เนื้อหาบรรยาย</label>
+                                <textarea id="edit-desc" rows="6" class="w-full border-2 border-slate-100 p-4 rounded-2xl focus:border-pink-500 outline-none text-sm leading-relaxed shadow-sm" placeholder="บรรยายรายละเอียดผลงาน..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block mb-2 font-black text-gray-400 text-[10px] uppercase tracking-widest">ขั้นตอนที่ 4: ลิงก์รูปภาพผลงาน</label>
+                                <p class="text-[10px] text-pink-400 mb-2">* วางลิงก์รูปภาพ 1-3 ลิงก์ คั่นด้วยเครื่องหมายจุลภาค (,)</p>
+                                <textarea id="edit-img" rows="5" class="w-full border-2 border-slate-100 p-4 rounded-2xl focus:border-pink-500 outline-none text-xs text-blue-500 font-mono shadow-sm" placeholder="https://image1.jpg, https://image2.jpg"></textarea>
+                            </div>
+                            <div class="pt-4">
+                                <button onclick="saveData()" class="w-full bg-gray-900 text-white py-5 rounded-2xl font-black hover:bg-green-600 transition-all shadow-xl flex justify-center items-center gap-2 uppercase tracking-widest text-sm">
+                                    <span>💾</span> บันทึกข้อมูลทั้งหมด
+                                </button>
+                                <button onclick="resetPageData()" class="w-full mt-4 py-3 rounded-2xl font-bold text-gray-400 hover:text-red-500 transition-all text-[10px] uppercase tracking-widest">
+                                    ล้างข้อมูลหน้านี้ (RESET)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Area -->
+    <div id="print-area" class="hidden print-only"></div>
+
+    <script>
+        const defaultData = [
+            { code: "K", name: "Knowledge", title: "ประวัติการศึกษาและรากฐานทางวิชาการ", desc: "ข้าพเจ้านายคมน์นิภัค ตระหนักเสมอว่าความรู้คือรากฐานที่สำคัญที่สุด ตลอดการศึกษา ณ โรงเรียนนารีนุกูล ข้าพเจ้ามุ่งเน้นการพัฒนาผลสัมฤทธิ์ในรายวิชาวิทยาศาสตร์และคณิตศาสตร์ พร้อมทั้งประยุกต์ใช้ทักษะการบริหารเพื่อเตรียมความพร้อมสู่การเป็นวิศวกรยุคใหม่", img: "" },
+            { code: "O", name: "Objective", title: "เจตจำนงและเป้าหมายสู่เส้นทางวิศวกรรม", desc: "ด้วยความหลงใหลในกลไกและการบริหารจัดการ ข้าพเจ้านายคมน์นิภัค มีความมุ่งมั่นอย่างแรงกล้าที่จะเข้าศึกษาต่อในคณะวิศวกรรมศาสตร์/บริหารธุรกิจ มหาวิทยาลัยอุบลราชธานี เพื่อนำเทคโนโลยีและศาสตร์การจัดการมาพัฒนาภูมิภาค", img: "" },
+            { code: "M", name: "Mastery", title: "ทักษะการสื่อสารและความเป็นมืออาชีพ", desc: "การสวมบทบาทผู้ดำเนินรายการ (MC) ในงานระดับโรงเรียนและจังหวัด สะท้อนถึงบุคลิกภาพที่มั่นใจ การใช้ภาษาที่ถูกต้องสละสลวย และทักษะการแก้ปัญหาเฉพาะหน้า ซึ่งเป็นคุณสมบัติสำคัญของผู้นำองค์กร", img: "" },
+            { code: "N", name: "Network", title: "การประสานงานและเครือข่ายความร่วมมือ", desc: "นายคมน์นิภัค ได้พิสูจน์ถึงประสิทธิภาพในการทำงานร่วมกับผู้อื่นผ่านกิจกรรมสภานักเรียนและค่ายวิชาการ แสดงให้เห็นถึงทักษะการประสานประโยชน์และการจัดการทรัพยากรบุคคลเพื่อให้บรรลุวัตถุประสงค์ส่วนรวม", img: "" },
+            { code: "I", name: "International", title: "สมรรถนะพหุภาษาและการสื่อสารระดับสากล", desc: "ในโลกวิศวกรรมที่ไร้พรมแดน ภาษาอังกฤษและภาษาญี่ปุ่นคือเครื่องมือสำคัญที่นายคมน์นิภัค ฝึกฝนอย่างต่อเนื่อง เพื่อการสืบค้นองค์ความรู้ระดับสากลและการทำงานร่วมกับผู้เชี่ยวชาญจากหลากวัฒนธรรม", img: "" },
+            { code: "P", name: "Project", title: "โครงงานวิศวกรรมและความคิดสร้างสรรค์", desc: "การลงมือปฏิบัติผ่านโครงงานวิทยาศาสตร์และนวัตกรรม ทำให้ข้าพเจ้าเรียนรู้กระบวนการ Design Thinking และการบริหารความเสี่ยง ซึ่งเป็นหัวใจสำคัญของการออกแบบวิศวกรรมที่มีประสิทธิภาพ", img: "" },
+            { code: "A", name: "Achievement", title: "รางวัลเกียรติยศและผลสัมฤทธิ์ทางการศึกษา", desc: "ความมุ่งมั่นทุ่มเทส่งผลให้ข้าพเจ้านายคมน์นิภัค ได้รับรางวัลเชิดชูเกียรติในด้านต่างๆ ซึ่งเป็นเครื่องยืนยันถึงความรับผิดชอบ วินัย และความสามารถในการก้าวข้ามขีดจำกัดของตนเอง", img: "" },
+            { code: "K", name: "Key Success", title: "บทสรุปสมรรถนะและกุญแจสู่ความสำเร็จ", desc: "Professional, Eloquent, Management คือนิยามของนายคมน์นิภัค ที่พร้อมจะหลอมรวมทักษะด้านภาษา การบริหาร และตรรกะทางวิศวกรรม เพื่อเข้าเป็นนิสิตที่มีคุณภาพของมหาวิทยาลัยอุบลราชธานี", img: "" },
+            { code: "P9", name: "Tech Skills", title: "บทบาทพิธีกรและผู้นำกิจกรรม Open House 2569", desc: "ปฏิบัติหน้าที่ผู้ดำเนินรายการหลักในงานเปิดบ้านวิชาการ แสดงถึงสมรรถนะในการถ่ายทอดข้อมูลทางเทคนิคให้เข้าใจง่าย และการควบคุมสถานการณ์ที่มีผู้เข้าร่วมจำนวนมากได้อย่างราบรื่น", img: "" },
+            { code: "P10", name: "Potential", title: "วิสัยทัศน์และการขับเคลื่อนวิศวกรรมสู่อนาคต", desc: "นายคมน์นิภัค มีเป้าหมายในการเป็นวิศวกรนักบริหาร ที่ไม่ได้เพียงแค่สร้างสิ่งประดิษฐ์ แต่สร้างระบบนิเวศทางเทคโนโลยีที่ยั่งยืนและมีประสิทธิภาพสูงสุดเพื่อสังคมในวันพรุ่งนี้", img: "" }
+        ];
+
+        let portfolioData = JSON.parse(localStorage.getItem('komnipak_eng_db')) || defaultData;
+
+        // ฟังก์ชันนับถอยหลัง 1 ปี (เป้าหมาย 24 กุมภาพันธ์ 2571)
+        function updateCountdown() {
+            const targetDate = new Date("Feb 24, 2027 00:00:00").getTime();
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days.toString().padStart(3, '0');
+            document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = minutes.toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = seconds.toString().padStart(2, '0');
+
+            if (distance < 0) {
+                document.getElementById("tcas-countdown").innerHTML = "<span class='text-yellow-400 font-bold'>ถึงเวลาเปิดรับสมัครแล้ว!</span>";
+            }
+        }
+
+        setInterval(updateCountdown, 1000);
+
+        function renderDashboard() {
+            const grid = document.getElementById('portfolio-grid');
+            grid.innerHTML = '';
+            portfolioData.forEach((item, index) => {
+                const images = item.img ? item.img.split(',') : [];
+                const imgThumb = images.length > 0 ? images[0].trim() : null;
+                grid.innerHTML += `
+                    <div class="bg-white p-6 rounded-[2rem] card-shadow border-t-8 border-pink-500 hover:scale-[1.03] transition-all duration-300 cursor-pointer" onclick="switchTab('editor'); document.getElementById('page-select').value='${index}'; loadPageData();">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-yellow-400 text-pink-800 font-black px-4 py-1 rounded-xl text-xl shadow-inner">${item.code}</span>
+                            <span class="text-gray-300 text-[10px] font-bold uppercase tracking-widest">Page ${index + 1}</span>
+                        </div>
+                        <h4 class="font-bold text-gray-900 mb-3 text-lg leading-snug h-14 overflow-hidden font-kanit">${item.title}</h4>
+                        <div class="h-40 bg-slate-50 rounded-2xl flex items-center justify-center border-2 border-dashed border-slate-100 overflow-hidden relative">
+                            ${imgThumb ? `<img src="${imgThumb}" class="w-full h-full object-cover">` : `<span class="text-gray-300 text-[10px] font-bold italic uppercase tracking-tighter">WAITING FOR ASSET</span>`}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            if(tabId === 'dashboard') renderDashboard();
+        }
+
+        function unlockEditor() {
+            if(document.getElementById('passkey').value === '3200') {
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('editor-form').classList.remove('hidden');
+                loadPageData();
+            } else { alert('รหัสผ่านไม่ถูกต้อง'); }
+        }
+
+        function lockEditor() {
+            document.getElementById('passkey').value = '';
+            document.getElementById('lock-screen').classList.remove('hidden');
+            document.getElementById('editor-form').classList.add('hidden');
+        }
+
+        function loadPageData() {
+            const index = document.getElementById('page-select').value;
+            const item = portfolioData[index];
+            document.getElementById('edit-title').value = item.title;
+            document.getElementById('edit-desc').value = item.desc;
+            document.getElementById('edit-img').value = item.img || '';
+        }
+
+        function saveData() {
+            const index = document.getElementById('page-select').value;
+            portfolioData[index].title = document.getElementById('edit-title').value;
+            portfolioData[index].desc = document.getElementById('edit-desc').value;
+            portfolioData[index].img = document.getElementById('edit-img').value;
+            
+            localStorage.setItem('komnipak_eng_db', JSON.stringify(portfolioData));
+            alert('บันทึกข้อมูลสำเร็จ!');
+            renderDashboard();
+            renderPrintPages();
+        }
+
+        function resetPageData() {
+            if(confirm('คืนค่าเดิมหรือไม่?')) {
+                const index = document.getElementById('page-select').value;
+                portfolioData[index] = {...defaultData[index]};
+                loadPageData();
+            }
+        }
+
+        function renderPrintPages() {
+            const printArea = document.getElementById('print-area');
+            printArea.innerHTML = '';
+            portfolioData.forEach((item, index) => {
+                const images = item.img ? item.img.split(',').map(s => s.trim()) : [];
+                printArea.innerHTML += `
+                    <div class="a4-page border-[12px] border-pink-500 flex flex-col">
+                        <div class="flex justify-between items-start mb-8">
+                            <div class="bg-pink-600 text-white w-20 h-20 flex items-center justify-center text-5xl font-black rounded-3xl shadow-xl border-4 border-white">${item.code}</div>
+                            <div class="text-right">
+                                <p class="text-[10px] font-black text-gray-400 tracking-[0.2em] uppercase">Digital Portfolio | TCAS 2570</p>
+                                <p class="text-xl text-yellow-500 font-black font-kanit">นายคมน์นิภัค</p>
+                                <p class="text-[8px] font-bold text-pink-300 italic uppercase">#PEMtoEngineer @M.Ubon</p>
+                            </div>
+                        </div>
+                        <h2 class="text-2xl font-black text-gray-900 border-l-[12px] border-yellow-400 pl-6 mb-4 font-kanit uppercase">${item.title}</h2>
+                        <p class="text-[1.1rem] text-gray-700 leading-relaxed text-justify indent-[3em] mb-6" style="line-height: 1.7;">${item.desc}</p>
+                        <div class="flex-grow flex flex-col gap-4">
+                            <div class="w-full h-[400px] overflow-hidden rounded-[2.5rem] shadow-2xl border-4 border-white">
+                                ${images[0] ? `<img src="${images[0]}" class="w-full h-full object-cover">` : `<div class="w-full h-full bg-slate-50 flex items-center justify-center text-slate-300 italic">รอรูปภาพผลงาน</div>`}
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 h-40">
+                                ${images[1] ? `<div class="rounded-3xl overflow-hidden border-4 border-white shadow-lg"><img src="${images[1]}" class="w-full h-full object-cover"></div>` : ''}
+                                ${images[2] ? `<div class="rounded-3xl overflow-hidden border-4 border-white shadow-lg"><img src="${images[2]}" class="w-full h-full object-cover"></div>` : ''}
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center">
+                            <p class="text-[9px] text-gray-400 font-black uppercase tracking-widest">Nareenukul School • Ubon Ratchathani</p>
+                            <p class="bg-gray-800 text-white px-4 py-1 rounded-full text-[9px] font-bold uppercase">Page ${index + 1} / 10</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function handlePrint() {
+            renderPrintPages();
+            setTimeout(() => { window.print(); }, 500);
+        }
+
+        window.onload = () => { 
+            renderDashboard(); 
+            renderPrintPages();
+            updateCountdown();
+        };
+    </script>
+</body>
+</html>
